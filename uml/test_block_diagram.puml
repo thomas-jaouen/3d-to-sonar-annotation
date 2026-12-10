@@ -1,0 +1,27 @@
+@startuml
+title Validation de la chaîne stéréo → sonar\n9 tests · Couverture globale 95,2 %\nInstructions 97,2 % · Branches 83,3 %
+top to bottom direction
+skinparam shadowing false
+skinparam roundcorner 14
+
+rectangle "1. Calcul de la disparité" as A #DDEEFF
+rectangle "Paire décalée de 6 px → disparité mesurée de 6 px\nImages uniformes → disparité invalidée\nDimensions incompatibles → erreur" as AT #F3F8FF
+rectangle "2. Projection dans l’image sonar" as B #E1F3EA
+rectangle "Point sur l’axe caméra → case sonar (54, 138)\nPoint hors ouverture verticale → rejet\nPoint au-delà de la portée → rejet\nAucune détection → masque vide" as BT #F2FAF6
+rectangle "3. Exécution complète du programme" as C #FFF0CF
+rectangle "Entrées incomplètes → erreur, aucun fichier écrit\nScène synthétique → disparité, masques et superposition" as CT #FFF8E7
+rectangle "Vérification des résultats" as D #EFE5FA
+rectangle "Masque sonar binaire et aux dimensions attendues\nSuperposition colorée aux pixels du masque\nRecouvrement minimal avec les masques de référence" as DT #F8F3FC
+rectangle "Relecture des fichiers générés" as E #EFE5FA
+rectangle "Même disparité numérique, mêmes masques\net même superposition, à l’octet près" as ET #F8F3FC
+
+A -right-> AT
+B -right-> BT
+C -right-> CT
+D -right-> DT
+E -right-> ET
+A -down-> B
+B -down-> C
+C -down-> D
+D -down-> E
+@enduml
