@@ -13,3 +13,14 @@ sonar-poc = "ape.sonar_poc:main"
 [tool.setuptools.packages.find]
 include = ["ape", "ape.*"]
 namespaces = false
+
+[project.optional-dependencies]
+test = ["coverage>=7.10"]
+
+[tool.coverage.run]
+source = ["ape"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+precision = 1

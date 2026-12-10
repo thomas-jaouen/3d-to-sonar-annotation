@@ -36,3 +36,13 @@ Depuis la racine du dépôt, après installation du paquet.
 ```powershell
 python -m unittest discover -s test -v
 ```
+
+### Couverture du code
+
+```powershell
+python -m pip install ".[test]"
+python -m coverage run -m unittest discover -s test
+python -m coverage report
+```
+
+Les 9 tests couvrent **95,2 %** du code du paquet `ape` selon la mesure combinée des instructions et des branches. Ils exécutent **103 instructions sur 106 (97,2 %)** et **15 branches sur 18 (83,3 %)**.

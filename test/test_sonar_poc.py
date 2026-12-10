@@ -1,16 +1,18 @@
 """Functional and regression tests for the stereo-to-sonar pipeline."""
 
+from contextlib import redirect_stderr, redirect_stdout
+from io import StringIO
 import json
 from pathlib import Path
-import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 from PIL import Image
 
-from ape.sonar_poc import demo, disparity, iou, project
+from ape.sonar_poc import demo, disparity, iou, main, project
 
 
 class DisparityTests(unittest.TestCase):
@@ -63,20 +65,23 @@ class ProjectionTests(unittest.TestCase):
 
 
 class CliTests(unittest.TestCase):
-    def run_cli(self, *args, check=True):
-        return subprocess.run(
-            [sys.executable, "-m", "ape.sonar_poc", *map(str, args)],
-            check=check,
-            capture_output=True,
-            text=True,
-        )
+    def run_cli(self, *args):
+        stdout, stderr = StringIO(), StringIO()
+        argv = ["ape.sonar_poc", *map(str, args)]
+        with patch.object(sys, "argv", argv), redirect_stdout(stdout), redirect_stderr(stderr):
+            try:
+                main()
+            except SystemExit as error:
+                return error.code, stderr.getvalue()
+        return 0, stdout.getvalue()
 
     def test_synthetic_demo_and_file_replay(self):
         with tempfile.TemporaryDirectory() as directory:
             generated = Path(directory) / "generated"
             replayed = Path(directory) / "replayed"
-            completed = self.run_cli("--out", generated)
-            self.assertIn("Synthetic IoU", completed.stdout)
+            exit_code, stdout = self.run_cli("--out", generated)
+            self.assertEqual(exit_code, 0)
+            self.assertIn("Synthetic IoU", stdout)
 
             output_files = {
                 "left.png", "right.png", "sonar.png", "calibration.json",
@@ -85,13 +90,14 @@ class CliTests(unittest.TestCase):
                 "sonar_reference.png",
             }
             self.assertEqual({path.name for path in generated.iterdir()}, output_files)
-            self.run_cli(
+            exit_code, stderr = self.run_cli(
                 "--out", replayed,
                 "--left", generated / "left.png",
                 "--right", generated / "right.png",
                 "--sonar", generated / "sonar.png",
                 "--calibration", generated / "calibration.json",
             )
+            self.assertEqual(exit_code, 0, stderr)
             for name in ("disparity_px.npy", "stereo_mask.png", "sonar_mask.png",
                          "sonar_overlay.png"):
                 with self.subTest(file=name):
@@ -120,9 +126,9 @@ class CliTests(unittest.TestCase):
     def test_partial_input_triplet_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             out = Path(directory) / "out"
-            completed = self.run_cli("--out", out, "--left", "left.png", check=False)
-            self.assertEqual(completed.returncode, 2)
-            self.assertIn("Provide all four input files", completed.stderr)
+            exit_code, stderr = self.run_cli("--out", out, "--left", "left.png")
+            self.assertEqual(exit_code, 2)
+            self.assertIn("Provide all four input files", stderr)
             self.assertFalse(out.exists())
 
     @staticmethod
