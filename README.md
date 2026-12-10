@@ -28,3 +28,11 @@ Fournir un triplet synchronisé, avec les deux images optiques déjà rectifiée
 Le mode démo génère un exemple de `calibration.json`. Les longueurs sont en mètres, les angles en degrés, et `sonar_from_left` est une matrice homogène 4 × 4. Dans chaque repère, X pointe à droite, Y vers le bas et Z vers l’avant. `sonar_shape` est donné dans l’ordre lignes, colonnes. Le code attend une grille polaire à pas constants, avec distance croissante vers le bas et azimut croissant vers la droite. Adapter la rastérisation si les données sont affichées en éventail cartésien ou utilisent des angles de faisceaux non uniformes.
 
 Régler la limite de recherche au-dessus de la disparité attendue pour l’objet le plus proche et choisir le seuil avec `d_min = fx × baseline / Z_max`. Sur des données réelles, vérifier la superposition sur quelques cibles identifiables dans les deux modalités avant de produire des annotations. Les cases actives représentent des surfaces vues par la caméra et projetées dans le champ acoustique. Les cases non couvertes peuvent inclure des ombres, des occlusions et des surfaces visibles uniquement au sonar. Pour l’entraînement, traiter ces zones comme inconnues tant qu’elles n’ont pas été vérifiées.
+
+## Tests
+
+Depuis la racine du dépôt, après installation du paquet.
+
+```powershell
+python -m unittest discover -s test -v
+```
