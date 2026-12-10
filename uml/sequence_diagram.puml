@@ -1,0 +1,52 @@
+@startuml
+title Projection du masque stéréo vers le sonar
+
+actor Utilisateur
+participant "CLI\nape.sonar_poc.main()" as CLI
+participant "demo()" as Demo
+participant "disparity()" as Stereo
+participant "project()" as Projection
+database "Fichiers" as FS
+
+Utilisateur -> CLI : sonar-poc --out <dossier> [entrées]
+activate CLI
+CLI -> CLI : analyser et valider les arguments
+
+alt Triplet et calibration fournis
+    CLI -> FS : lire gauche, droite, sonar et calibration JSON
+    FS --> CLI : images et paramètres
+else Démo synthétique
+    CLI -> Demo : générer le carré et le fond
+    Demo -> Projection : projeter le masque exact à 18 px
+    Projection --> Demo : masque sonar de référence
+    Demo --> CLI : images, calibration et masques de référence
+end
+
+CLI -> CLI : contrôler les dimensions du sonar
+CLI -> Stereo : calculer la disparité gauche-droite
+activate Stereo
+loop Chaque décalage candidat
+    Stereo -> Stereo : comparer les blocs et garder les deux meilleurs coûts
+end
+Stereo -> Stereo : rejeter les pixels ambigus et les disparités nulles
+Stereo --> CLI : carte de disparité en pixels
+deactivate Stereo
+
+CLI -> CLI : créer le masque stéréo par seuillage
+CLI -> Projection : projeter les pixels sélectionnés
+activate Projection
+Projection -> Projection : reconstruire les points 3D dans le repère caméra
+Projection -> Projection : appliquer la transformation caméra vers sonar
+Projection -> Projection : calculer distance, azimut et élévation
+Projection -> Projection : filtrer le champ sonar et activer les cases polaires
+Projection --> CLI : masque sonar binaire
+deactivate Projection
+
+CLI -> CLI : superposer le masque à l’image sonar
+CLI -> FS : écrire la disparité, les deux masques et la superposition
+opt Démo synthétique
+    CLI -> FS : écrire les images, les références et la calibration
+    CLI --> Utilisateur : afficher les IoU stéréo et sonar
+end
+deactivate CLI
+@enduml

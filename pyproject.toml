@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aice-perception"
+version = "0.1.0"
+dependencies = ["numpy", "Pillow"]
+
+[project.scripts]
+sonar-poc = "ape.sonar_poc:main"
+
+[tool.setuptools.packages.find]
+include = ["ape", "ape.*"]
+namespaces = false

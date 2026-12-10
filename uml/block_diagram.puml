@@ -1,0 +1,22 @@
+@startuml
+title Annotation d’une image sonar à partir de la stéréo
+
+top to bottom direction
+skinparam shadowing false
+skinparam roundcorner 16
+
+rectangle "Caméra stéréo\nAcquisition des images gauche et droite" as Stereo #DDEEFF
+rectangle "Sonar\nAcquisition de l’image acoustique" as Sonar #DDEEFF
+rectangle "Calcul de la disparité\nMesure du décalage entre les deux images" as Disparite #FFF0CF
+rectangle "Détection par seuillage\nSélection des zones proches" as Detection #FFF0CF
+rectangle "Recalage caméra–sonar\nProjection des points détectés dans l’image sonar" as Recalage #FFF0CF
+rectangle "Masque de détection sonar\nPixels correspondant aux zones projetées" as Masque #DFF5E7
+rectangle "Sauvegarde de l’annotation\nPaire stéréo, image sonar et masque associé" as Sauvegarde #DFF5E7
+
+Stereo --> Disparite
+Disparite --> Detection
+Detection --> Recalage : masque stéréo
+Sonar --> Recalage : image sonar
+Recalage --> Masque
+Masque --> Sauvegarde
+@enduml
